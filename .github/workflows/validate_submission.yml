@@ -1,0 +1,42 @@
+name: Beat ChatGPT Challenge Validation
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'solution/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+
+jobs:
+  # Trigger external evaluation pipeline
+  trigger-evaluation:
+    uses: Alignerr-Code-Evaluation/coding-task-evaluation/.github/workflows/evaluate.yml@main
+    secrets: inherit
+    with:
+      source_repo: ${{ github.repository }}
+      source_ref: ${{ github.head_ref || github.ref_name }}
+
+  # Parse results from external pipeline
+  handle-results:
+    needs: [trigger-evaluation]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+    - name: Parse Results
+      env:
+        EXECUTION_STATUS: ${{ needs.trigger-evaluation.outputs.execution_status }}
+        MODEL_STATUS: ${{ needs.trigger-evaluation.outputs.model_status }}
+        OVERALL_STATUS: ${{ needs.trigger-evaluation.outputs.overall_status }}
+      run: |
+        echo "Execution Status: ${EXECUTION_STATUS}"
+        echo "Model Status: ${MODEL_STATUS}"
+        echo "Overall Status: ${OVERALL_STATUS}"
+        
+        if [[ "$OVERALL_STATUS" == "FAILED" ]]; then
+          exit 1
+        fi

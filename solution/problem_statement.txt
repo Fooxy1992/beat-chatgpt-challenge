@@ -1,0 +1,55 @@
+Title: Conditional Ledger with Retroactive Invalidations
+
+Description:
+You are given a sequence of ledger operations. Each operation modifies
+or queries a running ledger state.
+
+There are three types of operations:
+
+1. deposit <id> <amount>
+   - Adds <amount> (can be negative) associated with a unique <id>.
+
+2. cancel <id>
+   - Cancels a previous deposit with the same <id>.
+   - If the deposit does not exist or was already cancelled, do nothing.
+
+3. query
+   - Outputs the current total balance of all ACTIVE deposits.
+
+Important rules:
+- Operations must be processed strictly in input order.
+- A cancelled deposit is permanently removed from the ledger.
+- Deposits may be cancelled long after they were added.
+- Multiple cancellations of the same id have no effect after the first.
+- IDs are strings and case-sensitive.
+
+Input format:
+- One operation per line.
+- No header.
+- At least one operation.
+
+Output format:
+- For each query operation, output a single integer on its own line.
+
+Example:
+
+Input:
+deposit A 10
+deposit B 5
+query
+cancel A
+query
+cancel A
+deposit A 7
+query
+
+Output:
+15
+5
+12
+
+Explanation:
+- First query: A(10) + B(5) = 15
+- After cancel A: only B remains → 5
+- Re-cancel A does nothing
+- New deposit A(7) is independent of old one
